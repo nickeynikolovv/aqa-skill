@@ -148,7 +148,7 @@ remove the directive lines.
 
 | Symptom | Fix |
 |---|---|
-| `Invalid environment configuration` at startup | Fill `.env` (copied from `.env.example`); CI: set the variables listed in `references/ci.md` |
+| `Invalid environment configuration` at startup | Fill `.env` (copied from `.env.example`); if `.env` is filled, the project may have an old `env.ts` that loads `.env` from the current folder: load it by path (`resolve(__dirname, '../../.env')`) or run from the project root; CI: set the variables listed in `references/ci.md` |
 | API calls hit the wrong URL (base path lost) | Endpoint paths must be relative (`'users'`), `API_URL` keeps its trailing slash |
 | Lint errors about floating promises | A missing `await`: add it, do not disable the rule |
 | Tests pass alone, fail in parallel | Shared data or state: use builders/fixtures, check cleanup |

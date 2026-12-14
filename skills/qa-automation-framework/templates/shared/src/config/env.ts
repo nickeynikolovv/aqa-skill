@@ -1,7 +1,11 @@
+import { resolve } from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config({ quiet: true });
+// Load the project's .env by this file's location, not process.cwd(): runs started from another folder
+// (IDE opened at a parent folder, `-c <path>/playwright.config.ts`) would otherwise find no .env.
+// Variables already set in the environment (CI) still win: dotenv never overrides them.
+dotenv.config({ path: resolve(__dirname, '../../.env'), quiet: true });
 
 // @if api
 /** Keeps a trailing slash so relative endpoint paths resolve under the base path (e.g. /api/v1/). */
