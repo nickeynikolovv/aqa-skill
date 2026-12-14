@@ -1,0 +1,12 @@
+{
+  "name": "qa-automation-tools",
+  "owner": { "name": "Nikolay Nikolov" },
+  "plugins": [
+    {
+      "name": "qa-automation",
+      "source": "./",
+      "description": "QA automation framework skill (Playwright / Jest + Axios, DB checks, lint, reporting, CI) and a read-only QA reviewer agent.",
+      "version": "1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "qa-automation",
+  "version": "1.0.0",
+  "description": "Build, verify and review professional test automation frameworks: Playwright + TypeScript (UI, UI+API), Jest + Axios (API), DB verification, ESLint, Prettier, reporting and CI. Includes a read-only QA reviewer agent.",
+  "author": { "name": "Nikolay Nikolov" },
+  "keywords": ["qa", "test-automation", "playwright", "typescript", "jest", "axios", "api-testing", "code-review"]
+}
