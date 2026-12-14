@@ -27,7 +27,7 @@ cp .env.example .env   # then fill in the values
 <!-- @if pw && api -->
 | `npm run test:api` | API tests only |
 <!-- @endif -->
-| `npm run test:stability` | Runs the suite repeatedly to detect flaky tests |
+| `npm run test:stability` | Deeper flakiness check: 5 runs without retries (`verify` does 3) |
 | `npm run check` | Prettier check, ESLint, TypeScript, anti-pattern audit |
 | `npm run verify` | `check` + tests + stability: the definition of done |
 <!-- @if pw -->

@@ -1,4 +1,4 @@
-# Configure in Settings -> CI/CD -> Variables (mark secrets as Masked):
+# Configure in Settings -> CI/CD -> Variables (mark secrets as Masked; URLs have defaults below):
 # @if ui
 #   BASE_URL, TEST_ID_ATTRIBUTE
 # @endif
@@ -37,6 +37,14 @@ stages:
 
 variables:
   npm_config_cache: '$CI_PROJECT_DIR/.npm'
+  # Defaults written in by the scaffold; project CI/CD variables with the same name override them.
+  # @if ui
+  BASE_URL: '{{BASE_URL}}'
+  TEST_ID_ATTRIBUTE: '{{TEST_ID_ATTRIBUTE}}'
+  # @endif
+  # @if api
+  API_URL: '{{API_URL}}'
+  # @endif
 
 .npm:
   cache:

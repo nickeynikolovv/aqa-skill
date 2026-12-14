@@ -26,6 +26,13 @@ import { createDbClient, type DbClient } from '@db/DbClient';
 /** Per-test fixtures: created fresh for every test, so tests never share state. */
 type TestFixtures = {
   // @if ui
+  /**
+   * Fail the test on uncaught exceptions in the page (default: true). Turn off with
+   * `test.use({ failOnPageErrors: false })` for tests that assert on the error themselves.
+   */
+  failOnPageErrors: boolean;
+  /** Page errors to ignore, e.g. from third-party widgets you don't own: `test.use({ ignoredPageErrors: [/hotjar/i] })`. */
+  ignoredPageErrors: RegExp[];
   homePage: HomePage;
   // @endif
   // @if ui && auth
@@ -56,6 +63,18 @@ type WorkerFixtures = Record<never, never>;
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   // @if ui
+  failOnPageErrors: [true, { option: true }],
+  ignoredPageErrors: [[], { option: true }],
+  // Wraps the built-in page (instead of an auto fixture) so API-only tests never start a browser.
+  page: async ({ page, failOnPageErrors, ignoredPageErrors }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => {
+      const text = `${error.name}: ${error.message}`;
+      if (!ignoredPageErrors.some((pattern) => pattern.test(text))) errors.push(text);
+    });
+    await use(page);
+    if (failOnPageErrors) expect(errors, 'uncaught exceptions in the page').toEqual([]);
+  },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
   },

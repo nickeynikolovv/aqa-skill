@@ -131,6 +131,14 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
 - Several roles: one storage file per role (`.auth/admin.json`, `.auth/viewer.json`) and
   `test.use({ storageState: '.auth/admin.json' })` per file/describe.
 - Tests of the login itself opt out: `test.use({ storageState: { cookies: [], origins: [] } })`.
+- Session lifetime: `storageState` saves each cookie's absolute expiry time. The setup project logs in fresh at
+  the start of every run, so this only bites when a run outlives the session (long suites, many repeats,
+  short sessions: saucedemo's is 10 minutes). The symptom looks like flakiness: tests late in the run land on
+  the login page. Check the session cookie's `expires` in setup and print a warning when it is short. Fixes:
+  log in per worker (a worker-scoped fixture that saves one storage file per `workerIndex`), shard or shorten
+  runs, or get a longer session in the test environment. Rewriting the cookie to a browser-session cookie
+  (`expires: -1`) only helps when the app checks the session in the browser; a server ends its session anyway,
+  so on most apps that just turns the symptom into 401s.
 - `.auth/` is git-ignored: it contains live session tokens.
 
 ## 7. Network control
@@ -169,15 +177,13 @@ export const test = base.extend<{ cartPage: CartPage; product: Product }, { apiR
 
 ## 9. Catching hidden errors
 
-Fail on unexpected page errors with an auto fixture:
-```ts
-pageErrors: [async ({ page }, use) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await use();
-  expect(errors, 'uncaught exceptions in the page').toEqual([]);
-}, { auto: true }],
-```
+The template fails any test whose page throws an uncaught exception: it wraps the built-in `page` fixture
+(not an `auto` fixture, which would open a browser for API tests too). This is what catches a page that
+"looks fine" but crashed in the console (e.g. a broken click handler).
+- A test that asserts on the error itself: `test.use({ failOnPageErrors: false })`, then
+  `const error = await page.waitForEvent('pageerror')` and assert on it.
+- Noise from third parties you don't own: `test.use({ ignoredPageErrors: [/hotjar|intercom/i] })`, set per
+  file or globally in `playwright.config.ts` (`use: { ignoredPageErrors: [...] }`). Never ignore the app's own errors.
 
 ## 10. Debugging and flaky triage
 

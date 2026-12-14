@@ -18,11 +18,17 @@
     "paths": {
       "@fixtures": ["./src/fixtures/index.ts"],
       "@config/*": ["./src/config/*"],
+      // @if ui
       "@pages/*": ["./src/pages/*"],
+      // @endif
+      // @if api
       "@api/*": ["./src/api/*"],
       "@schemas/*": ["./src/schemas/*"],
+      // @endif
       "@data/*": ["./src/data/*"],
+      // @if db
       "@db/*": ["./src/db/*"],
+      // @endif
       "@utils/*": ["./src/utils/*"]
     }
   },

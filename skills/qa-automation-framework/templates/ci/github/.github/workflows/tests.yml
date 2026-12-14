@@ -16,23 +16,6 @@ concurrency:
 permissions:
   contents: read
 
-# Configure in Settings -> Secrets and variables -> Actions.
-env:
-  # @if ui
-  BASE_URL: ${{ vars.BASE_URL }}
-  TEST_ID_ATTRIBUTE: ${{ vars.TEST_ID_ATTRIBUTE }}
-  # @endif
-  # @if api
-  API_URL: ${{ vars.API_URL }}
-  # @endif
-  # @if auth
-  TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
-  TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
-  # @endif
-  # @if db
-  DATABASE_URL: ${{ secrets.DATABASE_URL }}
-  # @endif
-
 jobs:
   quality:
     name: Format, lint, typecheck, audit
@@ -57,6 +40,23 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+    # Configure in Settings -> Secrets and variables -> Actions. Only this job gets them (least privilege);
+    # repository variables override the defaults written in by the scaffold.
+    env:
+      # @if ui
+      BASE_URL: ${{ vars.BASE_URL || '{{BASE_URL}}' }}
+      TEST_ID_ATTRIBUTE: ${{ vars.TEST_ID_ATTRIBUTE || '{{TEST_ID_ATTRIBUTE}}' }}
+      # @endif
+      # @if api
+      API_URL: ${{ vars.API_URL || '{{API_URL}}' }}
+      # @endif
+      # @if auth
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      # @endif
+      # @if db
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # @endif
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,7 +90,8 @@ jobs:
   report:
     name: Merge reports
     needs: test
-    if: ${{ !cancelled() }}
+    # Not when the tests were skipped (quality failed): there would be no reports to merge.
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,6 +140,23 @@ jobs:
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Configure in Settings -> Secrets and variables -> Actions. Only this job gets them (least privilege);
+    # repository variables override the defaults written in by the scaffold.
+    env:
+      # @if ui
+      BASE_URL: ${{ vars.BASE_URL || '{{BASE_URL}}' }}
+      TEST_ID_ATTRIBUTE: ${{ vars.TEST_ID_ATTRIBUTE || '{{TEST_ID_ATTRIBUTE}}' }}
+      # @endif
+      # @if api
+      API_URL: ${{ vars.API_URL || '{{API_URL}}' }}
+      # @endif
+      # @if auth
+      TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+      TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      # @endif
+      # @if db
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # @endif
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

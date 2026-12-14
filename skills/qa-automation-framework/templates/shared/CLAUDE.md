@@ -56,6 +56,7 @@ These rules apply to every test and helper you write or change in this project.
 - Search for and resolve every `TODO(adapt)` marker before calling the work done.
 
 ## Commands
+Run every command from the project root<!-- @if pw --> (from elsewhere Playwright finds no config: every `goto` fails with "invalid URL"; or pass `-c <path>/playwright.config.ts`)<!-- @endif -->.
 - `npm test`: all tests
 <!-- @if pw -->
 - `npx playwright test tests/<area>/<file>.spec.ts`: one file; `--grep @smoke`: smoke only; `--ui`: UI mode

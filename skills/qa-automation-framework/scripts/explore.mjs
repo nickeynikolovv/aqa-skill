@@ -86,13 +86,18 @@ try {
         label: el.labels?.[0]?.innerText.trim() ?? '',
         placeholder: el.getAttribute('placeholder') ?? '',
         ariaLabel: el.getAttribute('aria-label') ?? '',
+        // For <input type="submit|button|reset"> the value is the accessible name; title is a last resort.
+        value: ['submit', 'button', 'reset'].includes(el.getAttribute('type') ?? '') ? (el.getAttribute('value') ?? '') : '',
+        title: el.getAttribute('title') ?? '',
         required: el.hasAttribute('required'),
       })),
     );
     console.info('\n--- Form fields ---');
     if (forms.length === 0) console.info('none');
     for (const field of forms) {
-      const name = field.label || field.ariaLabel || field.placeholder || '(no accessible name!)';
+      const name =
+        field.ariaLabel || field.label || field.value || field.placeholder || field.title ||
+        (field.type === 'submit' ? 'Submit (browser default)' : '(no accessible name!)');
       console.info(`${field.tag}[${field.type || '-'}] name="${field.name}" id="${field.id}" -> accessible name: ${name}${field.required ? ' (required)' : ''}`);
     }
   }

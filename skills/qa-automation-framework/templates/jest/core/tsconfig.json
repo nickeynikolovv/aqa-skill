@@ -21,7 +21,9 @@
       "@services/*": ["./src/services/*"],
       "@schemas/*": ["./src/schemas/*"],
       "@data/*": ["./src/data/*"],
+      // @if db
       "@db/*": ["./src/db/*"],
+      // @endif
       "@utils/*": ["./src/utils/*"],
       "@support/*": ["./tests/support/*"]
     }

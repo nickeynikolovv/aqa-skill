@@ -15,7 +15,7 @@ const withTrailingSlash = (url: string): string => (url.endsWith('/') ? url : `$
 const EnvSchema = z.object({
   // @if ui
   BASE_URL: z.string().url(),
-  TEST_ID_ATTRIBUTE: z.string().min(1).default('data-testid'),
+  TEST_ID_ATTRIBUTE: z.string().min(1).default('{{TEST_ID_ATTRIBUTE}}'),
   // @endif
   // @if api
   API_URL: z.string().url().transform(withTrailingSlash),

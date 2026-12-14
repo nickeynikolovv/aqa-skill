@@ -352,12 +352,13 @@ function buildPackageJson(plan) {
       scripts.codegen = 'playwright codegen';
     }
     if (flags.api) scripts['test:api'] = 'playwright test --project=api';
-    scripts['test:stability'] = 'playwright test --repeat-each=5 --retries=0 --workers=4';
+    // One implementation for both runners: verify.sh. The gate (npm run verify) repeats 3 times; this deeper run 5.
+    scripts['test:stability'] = 'bash scripts/verify.sh --stability-only --repeat 5';
     scripts.report = 'playwright show-report';
   } else {
     scripts.test = 'jest';
     scripts['test:smoke'] = 'jest -t @smoke';
-    scripts['test:stability'] = 'bash scripts/verify.sh --stability-only';
+    scripts['test:stability'] = 'bash scripts/verify.sh --stability-only --repeat 5';
   }
   Object.assign(scripts, {
     typecheck: 'tsc --noEmit',

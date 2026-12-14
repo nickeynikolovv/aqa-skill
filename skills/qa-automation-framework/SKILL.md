@@ -64,7 +64,8 @@ cd <project> && bash scripts/verify.sh --static
 Templates contain generic examples marked `TODO(adapt)`. Replace them with reality, never with guesses.
 - **UI**: use the Playwright MCP browser if available (navigate, snapshot, read roles/names); otherwise run
   `node <skill-dir>/scripts/explore.mjs <url...> [--login <url> --user <u> --pass <p>]` from the project: it prints
-  the accessibility tree, test ids, form fields and XHR calls of each page. Map flows, forms, exact validation
+  the accessibility tree, test ids, form fields and XHR calls of each page. Quote URLs that contain `?` or `&`
+  (`'https://app.test/search?q=x'`): zsh treats `?` as a wildcard and fails with "no matches found". Map flows, forms, exact validation
   messages, test ids. Try the special/edge accounts the app offers: they often expose real bugs.
 - **Credentials**: env names are `TEST_USERNAME` / `TEST_PASSWORD` (a username or an email, whatever the app uses).
 - **API**: read the OpenAPI/Swagger spec if there is one; otherwise make real requests and record status codes,
@@ -152,5 +153,8 @@ remove the directive lines.
 | API calls hit the wrong URL (base path lost) | Endpoint paths must be relative (`'users'`), `API_URL` keeps its trailing slash |
 | Lint errors about floating promises | A missing `await`: add it, do not disable the rule |
 | Tests pass alone, fail in parallel | Shared data or state: use builders/fixtures, check cleanup |
-| `getByTestId` finds nothing | `TEST_ID_ATTRIBUTE` does not match the app's attribute |
+| `getByTestId` finds nothing | `TEST_ID_ATTRIBUTE` does not match the app's attribute (locally in `.env`, in CI the repository variable or the default in the workflow) |
+| `Cannot navigate to invalid URL`, 1 worker, no setup project | Run from the project root: Playwright found no `playwright.config.ts`. From elsewhere pass `-c <path>/playwright.config.ts` |
+| Tests late in a long run land on the login page | The saved session expired mid-run (setup warns about short sessions); see the Authentication section of `references/playwright-ui.md` |
+| Tests fail with `uncaught exceptions in the page` | The page threw: a real app bug unless it comes from a third party; ignore those with `ignoredPageErrors`, never the app's own errors |
 | Peer dependency conflict on install | Retry with the versions npm suggests; keep TypeScript and typescript-eslint compatible |
