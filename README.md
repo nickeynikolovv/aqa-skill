@@ -22,16 +22,17 @@ Every generated project includes:
 
 - **Architecture**: page objects + components, API service objects, fixtures, data builders, path aliases
 - **Contract safety**: zod schemas validate every API response, and the environment config is validated at startup
-- **Stability**: auto-waiting and web-first assertions only, login once via `storageState`, worker-scoped API auth, unique data and automatic cleanup
+- **Stability**: auto-waiting and web-first assertions only, login once via `storageState` (with a warning in the report when the session expires within 30 minutes), worker-scoped API auth, unique data and automatic cleanup
+- **Hidden errors**: UI tests fail on uncaught exceptions in the page by default; tests that expect an error can opt out, and third-party noise can be ignored by pattern
 - **Guard rails**: type-aware ESLint (catches a missing `await`), Playwright/Jest plugin rules, Prettier, strict TypeScript
-- **Self-checks**: `scripts/audit.mjs` (anti-pattern scan) and `scripts/verify.sh` (format, lint, types, audit, tests, stability run)
+- **Self-checks**: `scripts/audit.mjs` (anti-pattern scan) and `scripts/verify.sh` (format, lint, types, audit, tests, 3 stability runs); `npm run test:stability` runs a deeper 5-run check
 - **Reporting**: HTML + JUnit (+ Allure); sharded Playwright runs merged into one report
-- **CI**: quality job first, then the tests (Playwright split into 4 parallel shards), with artifacts kept on failure
+- **CI**: quality job first, then the tests (Playwright split into 4 parallel shards), with artifacts kept on failure. Secrets reach only the test jobs, and the URLs and test-id attribute default to your scaffold choices, so the first run works before you set any repository variables
 - **Docs**: a project `README.md` and a `CLAUDE.md` so future AI work follows the same rules
 
 ## Install
 
-**Option 1: as a Claude Code plugin** (recommended once this repo is on GitHub)
+**Option 1: as a Claude Code plugin**
 
 ```
 /plugin marketplace add nickeynikolovv/aqa-skill
@@ -49,6 +50,16 @@ cd aqa-skill
 ```
 
 Start a new Claude Code session after installing.
+
+**Update**
+
+| Installed with | To update |
+|---|---|
+| Plugin | `/plugin marketplace update qa-automation-tools` |
+| `./install.sh --link` | `git pull` in this repo; the symlinks pick up the changes |
+| `./install.sh` (copy) | `git pull`, then run `./install.sh` again |
+
+Projects generated earlier keep the templates they were created with.
 
 ## Use
 
@@ -77,6 +88,16 @@ node skills/qa-automation-framework/scripts/scaffold.mjs            # interactiv
 node skills/qa-automation-framework/scripts/scaffold.mjs --help     # all flags
 ```
 
+**In a generated project** (run every command from the project root)
+
+| Command | What it does |
+|---|---|
+| `npm test` | Run all tests |
+| `npm run check` | Format check, lint, typecheck, anti-pattern audit |
+| `npm run verify` | `check` + tests + 3 stability runs: the definition of done |
+| `npm run test:stability` | Deeper flakiness check: 5 runs without retries |
+| `npm run report` | Open the last HTML report (Playwright projects) |
+
 ## How the skill checks its own work
 
 1. **Static gate**: Prettier, type-aware ESLint, `tsc`, anti-pattern audit
@@ -100,7 +121,8 @@ skills/qa-automation-framework/
   scripts/
     scaffold.mjs                generates a project from templates (interactive or flags, --dry-run)
     audit.mjs                   anti-pattern scan (--json, --strict)
-    explore.mjs                 maps pages (a11y tree, test ids, forms, XHR) when the MCP browser is not available
+    explore.mjs                 maps pages (a11y tree, test ids, forms, XHR) when the MCP browser is not available;
+                                quote URLs that contain ? or &
     verify.sh                   quality gate (--static, --quick, --repeat N, --strict)
   templates/                    template layers: shared, playwright/{core,ui,api,e2e}, jest/core,
                                 api-common, db, ci/{github,gitlab}
