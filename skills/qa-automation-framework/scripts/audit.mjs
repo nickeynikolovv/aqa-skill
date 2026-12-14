@@ -16,8 +16,9 @@
  * Exit codes: 0 = clean (or warnings only), 1 = errors (or warnings with --strict), 2 = usage error.
  * Requires Node.js 20+. No dependencies.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -252,10 +253,10 @@ function findTestsWithoutAssertions(file, lines) {
 
 const findings = [];
 const files = targets.flatMap(listFiles);
-const selfPath = new URL(import.meta.url).pathname;
+const selfPath = realpathSync(fileURLToPath(import.meta.url));
 
 for (const file of files) {
-  if (resolve(file) === resolve(selfPath)) continue;
+  if (realpathSync(resolve(file)) === selfPath) continue;
   if (/(^|[\\/])(eslint|prettier|jest|playwright|vitest)\.config\.[cm]?[jt]s$/.test(file) && !/playwright\.config/.test(file)) continue;
   const rel = relative(root, file);
   const lines = readFileSync(file, 'utf8').split('\n');

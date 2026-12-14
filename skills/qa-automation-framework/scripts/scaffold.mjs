@@ -26,12 +26,13 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const SKILL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES_DIR = join(SKILL_DIR, 'templates');
@@ -499,6 +500,17 @@ async function main() {
 }
 
 // Run only when executed directly (the module can be imported to reuse render()).
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+// Compare real paths: the skill is often installed as a symlink (install.sh --link), and Node resolves
+// import.meta.url to the real file while process.argv[1] keeps the symlinked path.
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
+})();
+
+if (isDirectRun) {
   main().catch((error) => fail(error instanceof Error ? error.message : String(error)));
 }
